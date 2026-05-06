@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="quality_point_view_tree" model="ir.ui.view">
+        <field name="name">quality.point.tree</field>
+        <field name="model">quality.point</field>
+        <field name="arch" type="xml">
+            <list string="Quality Points">
+                <field name="title"/>
+                <field name="product_ids" widget="many2many_tags"/>
+                <field name="picking_type_ids" widget="many2many_tags"/>
+                <field name="testing_percentage_within_lot"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="quality_point_view_form" model="ir.ui.view">
+        <field name="name">quality.point.form</field>
+        <field name="model">quality.point</field>
+        <field name="arch" type="xml">
+            <form string="Quality Point">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="title" class="oe_edit_only"/>
+                        <h1>
+                            <field name="title" placeholder="e.g. Tebal, Lebar..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="picking_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <label for="tolerance_min" string="Tolerance"/>
+                            <div class="o_row">
+                                <field name="tolerance_min" placeholder="Min"/>
+                                <span>to</span>
+                                <field name="tolerance_max" placeholder="Max"/>
+                                <field name="norm_unit" placeholder="UoM"/>
+                            </div>
+                            <field name="testing_percentage_within_lot"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="quality_point_action" model="ir.actions.act_window">
+        <field name="name">Quality Points</field>
+        <field name="res_model">quality.point</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Create your first Quality Point
+          </p>
+          <p>
+            Define parameters that need to be checked for each product.
+          </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_quality_point"
+              name="Quality Points"
+              parent="menu_quality_configuration"
+              action="quality_point_action"
+              sequence="10"/>
+</odoo>

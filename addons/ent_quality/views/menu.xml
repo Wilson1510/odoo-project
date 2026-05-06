@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_quality_root"
+              name="Quality"
+              sequence="50"
+              web_icon="ent_quality,static/description/icon.png"/>
+
+    <menuitem id="menu_quality_configuration"
+              name="Configuration"
+              parent="menu_quality_root"
+              sequence="99"/>
+</odoo>
