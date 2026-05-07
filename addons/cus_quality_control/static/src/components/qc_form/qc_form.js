@@ -8,10 +8,11 @@ import { SampleCard } from "../sample_card/sample_card";
 import { RejectionModal } from "../rejection_modal/rejection_modal";
 import { ChangeReasonModal } from "../change_reason_modal/change_reason_modal";
 import { ProductCard } from "../product_card/product_card";
+import { QcFormHeader } from "./qc_form_header";
 
 export class QCFormComponent extends Component {
     static template = "cus_quality_control.QCFormComponent";
-    static components = { PickingSelector, SampleCard, RejectionModal, ChangeReasonModal, ProductCard };
+    static components = { PickingSelector, SampleCard, RejectionModal, ChangeReasonModal, ProductCard, QcFormHeader };
     static props = {
         action: { type: Object, optional: true },
     };
@@ -1228,14 +1229,7 @@ export class QCFormComponent extends Component {
     get formattedState() {
         return JSON.stringify(this.state, null, 2);
     }
-    
-    get headerTitle() {
-        if (this.state.mode === 'edit') {
-            return 'Edit Quality Control Result';
-        }
-        return 'Quality Control Form';
-    }
-    
+
     get submitButtonText() {
         if (this.state.isSubmitting) {
             return 'Menyimpan...';

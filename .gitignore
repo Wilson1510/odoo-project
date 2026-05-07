@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.DS_Store
+smsp_quality_v2/
+smsp_stock_v2/

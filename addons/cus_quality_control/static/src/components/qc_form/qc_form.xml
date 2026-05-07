@@ -5,12 +5,7 @@
             <div class="o_content">
                 <div t-attf-class="qc-form-owl-container layout-{{ state.layoutMode }}">
             
-                    <!-- Header (Conditional Styling) -->
-                    <header t-attf-class="p-4 shadow-md sticky top-0 z-10 {{ state.layoutMode === 'desktop' ? 'bg-white text-gray-900' : 'bg-blue-600 text-white' }}">
-                        <div class="flex items-center space-x-3">
-                            <h1 t-attf-class="text-xl font-bold flex-1 {{ state.layoutMode === 'desktop' ? 'text-gray-900' : 'text-white' }}" t-esc="headerTitle"/>
-                        </div>
-                    </header>
+                    <QcFormHeader mode="state.mode" layoutMode="state.layoutMode"/>
                     
                     <main class="p-4 space-y-6 pb-6">
                         

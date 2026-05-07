@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.QcFormHeader">
+        <header t-attf-class="p-4 shadow-md sticky top-0 z-10 {{ props.layoutMode === 'desktop' ? 'bg-white text-gray-900' : 'bg-blue-600 text-white' }}">
+            <div class="flex items-center space-x-3">
+                <h1 t-attf-class="text-xl font-bold flex-1 {{ props.layoutMode === 'desktop' ? 'text-gray-900' : 'text-white' }}" t-esc="headerTitle"/>
+            </div>
+        </header>
+    </t>
+</templates>
