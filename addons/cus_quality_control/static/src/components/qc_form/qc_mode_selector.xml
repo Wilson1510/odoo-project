@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.QcModeSelector">
+        <section class="space-y-2">
+            <div class="flex gap-2">
+                <button t-on-click="() => props.onModeChange('create')"
+                        t-attf-class="flex-1 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors
+                                    {{ props.mode === 'create' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    ➕ Lakukan QC
+                </button>
+                <button t-on-click="() => props.onModeChange('edit')"
+                        t-attf-class="flex-1 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors
+                                    {{ props.mode === 'edit' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    ✏️ Edit Data QC
+                </button>
+            </div>
+        </section>
+    </t>
+</templates>

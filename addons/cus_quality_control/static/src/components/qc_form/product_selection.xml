@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.ProductSelection">
+        <section class="space-y-2">
+            <label t-if="props.layoutMode !== 'desktop'" class="block text-sm font-medium text-gray-700">
+                2. Pilih Produk
+            </label>
+            <label t-else="" class="block text-sm font-medium text-gray-700">
+                Pilih Produk
+            </label>
+            <select t-on-change="onSelectChange"
+                    t-att-value="props.selectedProductId or ''"
+                    class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5">
+                <option value="">-- Pilih Produk --</option>
+                <t t-foreach="props.products" t-as="product" t-key="product.id">
+                    <option t-if="product.parameters &amp;&amp; product.parameters.length > 0"
+                            t-att-value="product.id"
+                            t-att-disabled="product.is_submitted and props.mode === 'create'">
+                        <t t-esc="`${product.product_name} (${product.qty} ${product.uom})`"/>
+                        <t t-if="product.is_submitted"> - Sudah diisi</t>
+                    </option>
+                </t>
+            </select>
+        </section>
+    </t>
+</templates>

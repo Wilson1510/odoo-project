@@ -8,11 +8,51 @@ import { SampleCard } from "../sample_card/sample_card";
 import { RejectionModal } from "../rejection_modal/rejection_modal";
 import { ChangeReasonModal } from "../change_reason_modal/change_reason_modal";
 import { ProductCard } from "../product_card/product_card";
+import { ProductSelection } from "./product_selection";
 import { QcFormHeader } from "./qc_form_header";
+import { QcFormFooter } from "./qc_form_footer";
+import { QcFormFlashMessages } from "./qc_form_flash_messages";
+import { QcModeSelector } from "./qc_mode_selector";
+import { loadFontAwesome, loadTailwindCDN, scrollToAcceptanceSection } from "./qc_form_dom_utils";
+import { mapExistingMeasurements } from "./qc_measurement_map";
+import {
+    persistQcEditSessionToStorage,
+    readInitialLayoutMode,
+    restoreQcEditSessionFromRefreshIfNeeded,
+} from "./qc_form_session_layout";
+import {
+    buildQcSubmitPayload,
+    buildSamplesPayloadForSubmit,
+    getSubmitPrerequisiteErrors,
+    uploadNewPhotosPerSample,
+} from "./qc_form_submit";
+import {
+    appendMeasurementReading,
+    appendSample,
+    createInitialProductData,
+    mergeFilesIntoSample,
+    removeExistingPhotoById,
+    removeMeasurementReading,
+    removeSampleByUid,
+    removeSampleFileByIndex,
+    setMeasurementCell,
+    setSampleNote,
+} from "./qc_form_samples";
 
 export class QCFormComponent extends Component {
     static template = "cus_quality_control.QCFormComponent";
-    static components = { PickingSelector, SampleCard, RejectionModal, ChangeReasonModal, ProductCard, QcFormHeader };
+    static components = {
+        PickingSelector,
+        SampleCard,
+        RejectionModal,
+        ChangeReasonModal,
+        ProductCard,
+        ProductSelection,
+        QcFormHeader,
+        QcFormFooter,
+        QcFormFlashMessages,
+        QcModeSelector,
+    };
     static props = {
         action: { type: Object, optional: true },
     };
@@ -37,7 +77,6 @@ export class QCFormComponent extends Component {
             // ============================================================
             pickings: [],                // Array of picking objects
             selectedPickingId: null,     // Currently selected picking
-            pickingSearchTerm: '',       // Search input value
             
             // ============================================================
             // PRODUCTS
@@ -101,14 +140,13 @@ export class QCFormComponent extends Component {
         // Lifecycle
         onWillStart(async () => {
             // Load external dependencies
-            this.loadTailwindCDN();
-            this.loadFontAwesome();
+            loadTailwindCDN();
+            loadFontAwesome();
             
-            // Check for refresh with edit session
-            await this.checkRefreshWithEditSession();
-            
-            // Read layout mode from action context or sessionStorage
-            this.initLayoutMode();
+            await restoreQcEditSessionFromRefreshIfNeeded(this.props, (id) =>
+                this.qcService.getExistingQCData(id)
+            );
+            this.state.layoutMode = readInitialLayoutMode(this.props.action);
             
             // Load initial data
             await this.loadInitialData();
@@ -123,93 +161,6 @@ export class QCFormComponent extends Component {
     // LIFECYCLE METHODS
     // ============================================================
     
-    async checkRefreshWithEditSession() {
-        // Check if this is a refresh from edit mode (sessionStorage has picking_id)
-        const savedPickingId = sessionStorage.getItem('qc_edit_picking_id');
-        const savedLayoutMode = sessionStorage.getItem('qc_edit_layout_mode');
-        
-        // IMPORTANT: If this is a fresh mobile action from menu, clear session and skip restore
-        const isFreshMobileAction = this.props.action?.context?.layout_mode === 'mobile' && 
-                                   !this.props.action?.context?.edit_mode;
-        
-        if (isFreshMobileAction) {
-            console.log('🆕 Fresh mobile action detected - clearing edit session');
-            sessionStorage.removeItem('qc_edit_picking_id');
-            sessionStorage.removeItem('qc_edit_layout_mode');
-            return; // Skip restore
-        }
-        
-        console.log('🔍 Checking edit session:', { savedPickingId, savedLayoutMode, action: this.props.action });
-        
-        // If no action context but sessionStorage has edit session, restore it
-        if (savedPickingId && !this.props.action?.context?.qc_data) {
-            try {
-                console.log('🔄 Restoring edit session from refresh...', { savedPickingId, savedLayoutMode });
-                
-                // Fetch QC data using RPC (same as action_open_qc_edit_form_owl)
-                const pickingId = parseInt(savedPickingId);
-                const qcData = await this.qcService.getExistingQCData(pickingId);
-                
-                if (qcData) {
-                    // Simulate action context for edit mode
-                    if (!this.props.action) {
-                        this.props.action = {};
-                    }
-                    if (!this.props.action.context) {
-                        this.props.action.context = {};
-                    }
-                    
-                    this.props.action.context.edit_mode = true;
-                    this.props.action.context.picking_id = pickingId;
-                    this.props.action.context.qc_data = qcData;
-                    this.props.action.context.layout_mode = savedLayoutMode || 'desktop';
-                    
-                    console.log('✅ Edit session restored successfully');
-                } else {
-                    // No data found, clear session
-                    sessionStorage.removeItem('qc_edit_picking_id');
-                    sessionStorage.removeItem('qc_edit_layout_mode');
-                }
-            } catch (error) {
-                console.error('❌ Failed to restore edit session:', error);
-                // Clear invalid session
-                sessionStorage.removeItem('qc_edit_picking_id');
-                sessionStorage.removeItem('qc_edit_layout_mode');
-            }
-        }
-    }
-    
-    initLayoutMode() {
-        // Read layout mode from action context or sessionStorage
-        if (this.props.action?.context?.layout_mode) {
-            this.state.layoutMode = this.props.action.context.layout_mode;
-
-        } else {
-            // Fallback to sessionStorage or default
-            const savedMode = sessionStorage.getItem('qc_edit_layout_mode');
-            this.state.layoutMode = savedMode || 'mobile';
-        }
-    }
-    
-    loadTailwindCDN() {
-        if (document.querySelector('script[src*="tailwindcss"]')) {
-            return;
-        }
-        const tailwindScript = document.createElement('script');
-        tailwindScript.src = 'https://cdn.tailwindcss.com';
-        document.head.appendChild(tailwindScript);
-    }
-    
-    loadFontAwesome() {
-        if (document.querySelector('link[href*="font-awesome"]')) {
-            return;
-        }
-        const fontAwesomeLink = document.createElement('link');
-        fontAwesomeLink.rel = 'stylesheet';
-        fontAwesomeLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css';
-        document.head.appendChild(fontAwesomeLink);
-    }
-
     async loadInitialData() {
         this.state.isLoading = true;
         try {
@@ -233,9 +184,7 @@ export class QCFormComponent extends Component {
             this.state.existingQCData = data;
             this.state.mode = 'edit';
             
-            // Save to sessionStorage for refresh persistence
-            sessionStorage.setItem('qc_edit_picking_id', data.picking_id);
-            sessionStorage.setItem('qc_edit_layout_mode', this.state.layoutMode);
+            persistQcEditSessionToStorage(data.picking_id, this.state.layoutMode);
             
             this.initEditMode(data);
             return;
@@ -309,7 +258,7 @@ export class QCFormComponent extends Component {
                 samples.push({
                     _uid: `sample_${sample.sample_id || Date.now()}_${idx}`,  // Unique ID for OWL tracking
                     sampleNumber: sample.sample_number || (idx + 1),
-                    measurements: this.mapExistingMeasurements(sample.measurements, product.parameters),
+                    measurements: mapExistingMeasurements(sample.measurements, product.parameters),
                     note: sample.note || '',
                     files: [],
                     existingPhotos: existingPhotos,
@@ -348,34 +297,6 @@ export class QCFormComponent extends Component {
                 this.state.existingRejectionIds[product.id] = productQC.rejection_sample_id;
             }
         }
-    }
-    
-    /**
-     * Map measurements from API response (measurements object keyed by param ID)
-     * API Structure: { 1882: [{value, uom_id, sequence}], 1883: [...] }
-     */
-    mapExistingMeasurements(measurementsObj, parameters) {
-        const measurements = {};
-        
-        parameters.forEach(param => {
-            const paramMeasurements = measurementsObj?.[param.id] || [];
-            
-            // Ensure it's an array
-            const valuesArray = Array.isArray(paramMeasurements) ? paramMeasurements : [];
-            
-            measurements[param.id] = {
-                values: valuesArray.length > 0 
-                    ? valuesArray.map((v, idx) => ({
-                        // Convert value to string for input compatibility
-                        value: v.value !== null && v.value !== undefined ? String(v.value) : '',
-                        uom_id: v.uom_id,
-                        sequence: v.sequence || (idx + 1),
-                    }))
-                    : [{ value: '', uom_id: param.allowed_uoms?.[0]?.id, sequence: 1 }]
-            };
-        });
-        
-        return measurements;
     }
     
     // ============================================================
@@ -427,23 +348,15 @@ export class QCFormComponent extends Component {
         this.state.isLoading = true;
         try {
             const products = await this.qcService.getProducts(pickingId, this.state.mode);
-            
-            // Filter products that have quality points
             const productsWithQP = products.filter(p => p.parameters && p.parameters.length > 0);
-            
-            // If no products with quality points, reject this picking
             if (productsWithQP.length === 0) {
-                this.qcService.showWarning(
-                    'Tidak ada barang yang perlu diperiksa'
-                );
-                // Clear picking selection
+                this.qcService.showWarning('Tidak ada barang yang perlu diperiksa');
                 this.clearPicking();
                 return;
             }
             
             this.state.products = productsWithQP;
-            
-            // Initialize productData for each product
+
             productsWithQP.forEach(product => {
                 if (!this.state.productData[product.id]) {
                     this.initializeProductData(product);
@@ -500,13 +413,6 @@ export class QCFormComponent extends Component {
         }
     }
     
-    onProductSelectChange(ev) {
-        const productId = parseInt(ev.target.value);
-        if (productId) {
-            this.onProductSelect(productId);
-        }
-    }
-    
     async onProductSelect(productId) {
         this.state.currentProductId = productId;
         this.state.successMessage = '';
@@ -524,29 +430,33 @@ export class QCFormComponent extends Component {
             }
         }
     }
-    
-    hasExistingQCData(productId) {
-        // Check if product has prefilled data (from initEditMode or previous load)
+
+    _samplesHasExistingId(productId) {
         const productData = this.state.productData[productId];
-        
-        if (!productData) return false;
-        
-        // Check if samples have _existingId (marker for prefilled data)
         if (productData.samples && productData.samples.length > 0) {
             const hasExistingId = productData.samples.some(s => s._existingId);
             if (hasExistingId) return true;
         }
-        
-        // Check if data was already loaded from existingQCData
-        if (this.state.existingQCData && this.state.existingQCData.products) {
-            const product = this.state.products.find(p => p.id === productId);
-            if (product) {
-                const hasInExistingData = this.state.existingQCData.products.some(
-                    p => p.product_id === product.product_id
-                );
-                if (hasInExistingData) return true;
-            }
-        }
+        return false;
+    }
+
+    _hasExistingQCData(productId) {
+        if (!this.state.existingQCData || !this.state.existingQCData.products) return false;
+
+        const product = this.state.products.find(p => p.id === productId);
+        if (!product) return false;
+
+        const hasInExistingData = this.state.existingQCData.products.some(
+            p => p.product_id === product.product_id
+        );
+        if (hasInExistingData) return true;
+        return false;
+    }
+    
+    hasExistingQCData(productId) {
+        if (!this.state.productData[productId]) return false;
+        if (this._samplesHasExistingId(productId)) return true;
+        if (this._hasExistingQCData(productId)) return true;
         
         return false;
     }
@@ -567,8 +477,6 @@ export class QCFormComponent extends Component {
                     picking_id: this.state.selectedPickingId,
                     products: [response]  // Single product
                 };
-                
-                // Prefill this product only
                 this.prefillExistingData(qcData);
 
             } else {
@@ -616,14 +524,6 @@ export class QCFormComponent extends Component {
     }
     
     onBackClick() {
-        // if (this.state.currentProductId) {
-        //     this.state.currentProductId = null;
-        // } else if (this.state.selectedPickingId) {
-        //     this.state.selectedPickingId = null;
-        //     this.state.products = [];
-        // } else {
-        //     this.qcService.goBack();
-        // }
         const confirmLeave = confirm('Ada data yang belum disimpan. Yakin ingin keluar?');
         if (!confirmLeave) {
             return;
@@ -640,264 +540,70 @@ export class QCFormComponent extends Component {
     }
     
     initializeProductData(product) {
-        // const minSamples = product.min_samples || 1;
-        const minSamples = 1;
-        const samples = [];
-        
-        for (let i = 0; i < minSamples; i++) {
-            samples.push(this.createEmptySample(i + 1, product.parameters));
-        }
-        
-        this.state.productData[product.id] = {
-            samples,
-            acceptance: 'pending',
-            rejection: null,
-        };
+        this.state.productData[product.id] = createInitialProductData(product);
     }
-    
-    createEmptySample(sampleNumber, parameters) {
-        const measurements = {};
-        parameters.forEach(param => {
-            measurements[param.id] = {
-                values: [{ value: '', uom_id: param.allowed_uoms?.[0]?.id || null, sequence: 1 }]
-            };
-        });
-        
-        return {
-            _uid: `sample_${Date.now()}_${Math.random()}`,  // Unique ID for OWL tracking
-            sampleNumber,
-            measurements,
-            note: '',
-            files: [],
-            existingPhotos: [],
-        };
-    }
-    
-    // ============================================================
-    // SAMPLE ACTIONS
-    // ============================================================
-    
-    addSample(productId) {
-        const productData = this.state.productData[productId];
-        const product = this.state.products.find(p => p.id === productId);
-        
-        if (!productData || !product) return;
-        
-        const newSampleNumber = productData.samples.length + 1;
-        productData.samples.push(this.createEmptySample(newSampleNumber, product.parameters));
-    }
-    
-    removeSample(productId, sampleIndex) {
-        const productData = this.state.productData[productId];
-        if (!productData || productData.samples.length <= 1) return;
-        
-        // Track deleted sample ID if in edit mode
-        const existingId = this.state.existingSampleIds[productId]?.[sampleIndex + 1];
-        if (existingId) {
-            this.state.deletedSampleIds.push(existingId);
-        }
-        
-        productData.samples.splice(sampleIndex, 1);
-        
-        // Renumber remaining samples
-        productData.samples.forEach((sample, idx) => {
-            sample.sampleNumber = idx + 1;
-        });
-    }
-    
-    updateMeasurement(productId, sampleIndex, paramId, valueIndex, value, uomId) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        if (!sample.measurements[paramId]) {
-            sample.measurements[paramId] = { values: [] };
-        }
-        
-        sample.measurements[paramId].values[valueIndex] = {
-            value,
-            uom_id: uomId,
-            sequence: valueIndex + 1,
-        };
-    }
-    
-    addMeasurementValue(productId, sampleIndex, paramId) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        if (!sample.measurements[paramId]) {
-            sample.measurements[paramId] = { values: [] };
-        }
-        
-        const values = sample.measurements[paramId].values;
-        values.push({
-            value: '',
-            uom_id: values[0]?.uom_id || null,
-            sequence: values.length + 1,
-        });
-    }
-    
-    removeMeasurementValue(productId, sampleIndex, paramId, valueIndex) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        const values = sample.measurements[paramId]?.values;
-        if (!values || values.length <= 1) return;
-        
-        values.splice(valueIndex, 1);
-        
-        // Update sequences
-        values.forEach((v, idx) => {
-            v.sequence = idx + 1;
-        });
-    }
-    
-    updateSampleNote(productId, sampleIndex, note) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (sample) {
-            sample.note = note;
-        }
-    }
-    
-    // Sample event handlers (called from template)
+
     onAddSample(productId) {
         const productData = this.state.productData[productId];
-        const product = this.state.products.find(p => p.id === productId);
-        
-        if (!productData || !product) return;
-        
-        const newSampleNumber = productData.samples.length + 1;
-        productData.samples.push(this.createEmptySample(newSampleNumber, product.parameters));
+        const product = this.state.products.find((p) => p.id === productId);
+        if (!productData || !product) {
+            return;
+        }
+        appendSample(productData, product.parameters);
     }
-    
+
     onRemoveSample(productId, sampleUid) {
         const productData = this.state.productData[productId];
-        if (!productData) return;
-        
-        const product = this.state.products.find(p => p.id === productId);
-        // const minSamples = product?.min_samples || 1;
+        if (!productData) {
+            return;
+        }
         const minSamples = 1;
-        
         if (productData.samples.length <= minSamples) {
             this.qcService.showWarning(`Minimal ${minSamples} sampel diperlukan`);
             return;
         }
-        
-        // Find the sample to delete by _uid
-        const sampleToDelete = productData.samples.find(s => s._uid === sampleUid);
-        if (!sampleToDelete) return;
-        
-        // Track for deletion in edit mode (if sample was from server)
-        if (sampleToDelete._existingId) {
-            this.state.deletedSampleIds.push(sampleToDelete._existingId);
-        }
-        
-        // Remove the sample by filtering out the _uid
-        productData.samples = productData.samples.filter(s => s._uid !== sampleUid);
-        
-        // Renumber remaining samples for display
-        productData.samples.forEach((sample, idx) => {
-            sample.sampleNumber = idx + 1;
-        });
+        removeSampleByUid(productData, sampleUid, this.state.deletedSampleIds);
     }
-    
+
     onMeasurementChange(productId, sampleIndex, paramId, valueIndex, value, uomId) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        if (!sample.measurements[paramId]) {
-            sample.measurements[paramId] = { values: [] };
-        }
-        
-        sample.measurements[paramId].values[valueIndex] = {
-            value: String(value),  // Keep as string to allow decimal input like "1." or "1.5"
-            uom_id: uomId,
-            sequence: valueIndex + 1,
-        };
+        setMeasurementCell(sample, paramId, valueIndex, value, uomId);
     }
-    
+
     onAddMeasurementValue(productId, sampleIndex, paramId) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        const currentValues = sample.measurements[paramId]?.values || [];
-        const newValue = {
-            value: '',
-            uom_id: currentValues[0]?.uom_id || null,
-            sequence: currentValues.length + 1,
-        };
-        
-        // Create new array to trigger reactivity
-        sample.measurements[paramId] = { 
-            values: [...currentValues, newValue]
-        };
+        appendMeasurementReading(sample, paramId);
     }
-    
+
     onRemoveMeasurementValue(productId, sampleIndex, paramId, valueIndex) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        const currentValues = sample?.measurements[paramId]?.values;
-        
-        if (!currentValues || currentValues.length <= 1) return;
-        
-        // Create new array without the removed value to trigger reactivity
-        const newValues = currentValues.filter((_, idx) => idx !== valueIndex);
-        newValues.forEach((v, idx) => v.sequence = idx + 1);
-        
-        sample.measurements[paramId] = { values: newValues };
+        removeMeasurementReading(sample, paramId, valueIndex);
     }
-    
+
     onNoteChange(productId, sampleIndex, note) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (sample) {
-            sample.note = note;
-        }
+        setSampleNote(sample, note);
     }
-    
-    // ============================================================
-    // FILE ACTIONS
-    // ============================================================
-    
-    addFiles(productId, sampleIndex, files) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        sample.files = [...sample.files, ...Array.from(files)];
-    }
-    
-    removeFile(productId, sampleIndex, fileIndex) {
-        const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (!sample) return;
-        
-        sample.files.splice(fileIndex, 1);
-    }
-    
+
     onFilesAdd(productId, sampleIndex, files) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (sample) {
-            sample.files = [...sample.files, ...Array.from(files)];
-        }
+        mergeFilesIntoSample(sample, files);
     }
-    
+
     onFileRemove(productId, sampleIndex, fileIndex) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (sample) {
-            // Create new array to trigger reactivity
-            sample.files = sample.files.filter((_, idx) => idx !== fileIndex);
-        }
+        removeSampleFileByIndex(sample, fileIndex);
     }
-    
+
     onExistingPhotoRemove(productId, sampleIndex, photoId) {
         const sample = this.state.productData[productId]?.samples[sampleIndex];
-        if (sample) {
-            // Remove from existingPhotos - backend will only copy the kept ones
-            // No need to track deletedPhotoIds because edit mode creates NEW samples
-            sample.existingPhotos = sample.existingPhotos.filter(p => p.id !== photoId);
-        }
+        removeExistingPhotoById(sample, photoId);
     }
-    
+
     // ============================================================
     // ACCEPTANCE ACTIONS
     // ============================================================
-    
+
     setAcceptance(productId, status) {
         const productData = this.state.productData[productId];
         if (!productData) return;
@@ -946,7 +652,6 @@ export class QCFormComponent extends Component {
         const productData = this.state.productData[productId];
         
         if (productData) {
-            // Find reason name from rejectReasons
             const reason = this.state.rejectReasons.find(r => r.id === rejectionData.qc_reject_reason_id);
             
             productData.acceptance = 'rejected';
@@ -958,24 +663,10 @@ export class QCFormComponent extends Component {
         
         this.state.showRejectionModal = false;
         this.state.rejectionModalProductId = null;
-        
-        // Auto-scroll to acceptance section after rejection
-        this.scrollToAcceptanceSection(productId);
+
+        scrollToAcceptanceSection(productId);
     }
-    
-    scrollToAcceptanceSection(productId) {
-        // Wait for modal close animation and DOM update, then scroll
-        setTimeout(() => {
-            const element = document.getElementById(`acceptance-section-${productId}`);
-            if (element) {
-                element.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'center'
-                });
-            }
-        }, 150);
-    }
-    
+
     onRejectionCancel() {
         this.state.showRejectionModal = false;
         this.state.rejectionModalProductId = null;
@@ -1039,140 +730,104 @@ export class QCFormComponent extends Component {
     onChangeReasonCancel() {
         this.state.showChangeReasonModal = false;
     }
+
+    _passPrerequisiteValidation(productData, product) {
+        if (!productData || !product) return false;
+
+        const prereqErrors = getSubmitPrerequisiteErrors(productData);
+        if (prereqErrors.length > 0) {
+            prereqErrors.forEach((msg) => this.qcService.showError(msg));
+            return false;
+        }
+        
+        const validation = this.qcService.validateMeasurements(productData);
+        if (!validation.valid) {
+            validation.errors.forEach(e => this.qcService.showError(e));
+            return false;
+        }
+        
+        if (productData.acceptance === "rejected") {
+            const rejValidation = this.qcService.validateRejection(
+                productData.rejection, product.qty
+            );
+            if (!rejValidation.valid) {
+                rejValidation.errors.forEach(e => this.qcService.showError(e));
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    async _buildSubmitPayload(productData, product, productId) {
+        const attachmentIdsPerSample = await uploadNewPhotosPerSample(
+            this.qcService,
+            this.state.selectedPickingId,
+            product.product_name,
+            productData.samples
+        );
+
+        const samplesPayload = buildSamplesPayloadForSubmit(
+            productData.samples,
+            attachmentIdsPerSample
+        );
+
+        const payload = buildQcSubmitPayload({
+            pickingId: this.state.selectedPickingId,
+            moveId: productId,
+            productId: product.product_id,
+            samples: samplesPayload,
+            rejection: productData.rejection,
+            editMode: this.state.mode === "edit" || this.state.existingQCData !== null,
+            deletedSampleIds: this.state.deletedSampleIds,
+            changeReason: this.state.changeReason,
+        });
+
+        return payload;
+    }
     
     async submitProduct() {
         const productId = this.state.currentProductId;
         const productData = this.state.productData[productId];
         const product = this.state.products.find(p => p.id === productId);
-        
-        if (!productData || !product) return;
-        
-        // Validate acceptance state (must accept or reject first)
-        if (productData.acceptance === 'pending') {
-            this.qcService.showError('Mohon tentukan apakah barang diterima atau ditolak');
+
+        if (!this._passPrerequisiteValidation(productData, product)) {
             return;
         }
-        
-        // Validate measurements
-        const validation = this.qcService.validateMeasurements(productData);
-        if (!validation.valid) {
-            validation.errors.forEach(e => this.qcService.showError(e));
-            return;
-        }
-        
-        // Validate rejection data if rejected
-        if (productData.acceptance === 'rejected' && productData.rejection) {
-            const rejValidation = this.qcService.validateRejection(
-                productData.rejection, 
-                product.qty
-            );
-            if (!rejValidation.valid) {
-                rejValidation.errors.forEach(e => this.qcService.showError(e));
-                return;
-            }
-        }
-        
-        // Double-check rejection data exists if status is rejected
-        if (productData.acceptance === 'rejected' && !productData.rejection) {
-            this.qcService.showError('Data penolakan tidak lengkap. Mohon ulangi proses penolakan.');
-            return;
-        }
-        
+
         this.state.isSubmitting = true;
-        this.state.errorMessage = '';
-        
+        this.state.errorMessage = "";
+
         try {
-            // Upload photos first
-            const samplesWithAttachments = await this.uploadAllPhotos(productId, product.product_name);
-            
-            // Build payload
-            const payload = {
-                picking_id: this.state.selectedPickingId,
-                product_data: {
-                    move_id: productId,
-                    product_id: product.product_id,
-                    samples: samplesWithAttachments,
-                    rejection: productData.rejection,
-                },
-                edit_mode: this.state.mode === 'edit' || this.state.existingQCData !== null,
-                deleted_sample_ids: this.state.deletedSampleIds,
-                change_reason: this.state.changeReason,
-            };
-            
-            // Submit
+            const payload = await this._buildSubmitPayload(productData, product, productId);
             await this.qcService.submitQC(payload);
-            
-            // Success handling
+
             this.handleSubmitSuccess(productId);
-            
         } catch (error) {
             this.state.errorMessage = error.message;
-            setTimeout(() => {
-                this.state.errorMessage = '';
-            }, 2000);
+            setTimeout(() => this.state.errorMessage = "", 2000);
         } finally {
             this.state.isSubmitting = false;
         }
     }
-    
-    async uploadAllPhotos(productId, productName) {
-        const productData = this.state.productData[productId];
-        const results = [];
-        
-        for (const sample of productData.samples) {
-            let attachmentIds = [];
-            
-            if (sample.files.length > 0) {
-                attachmentIds = await this.qcService.uploadPhotos(
-                    this.state.selectedPickingId,
-                    `${productName} - Sampel #${sample.sampleNumber}`,
-                    sample.files
-                );
-            }
-            
-            // Transform measurements from {paramId: {values: [...]}} to {paramId: [...]}
-            const transformedMeasurements = {};
-            for (const [paramId, paramData] of Object.entries(sample.measurements)) {
-                // Convert values array and parse strings to floats for backend
-                transformedMeasurements[paramId] = (paramData.values || []).map(v => ({
-                    value: parseFloat(v.value) || 0,  // Convert string to float
-                    uom_id: v.uom_id,
-                    sequence: v.sequence,
-                }));
-            }
-            
-            results.push({
-                sample_number: sample.sampleNumber,
-                note: sample.note,
-                attachment_ids: attachmentIds,
-                existing_attachment_ids: sample.existingPhotos.map(p => p.id),
-                measurements: transformedMeasurements,  // Use transformed structure
-            });
-        }
-        
-        return results;
-    }
-    
+
     handleSubmitSuccess(productId) {
         this.state.successMessage = 'Data QC berhasil disimpan!';
-        
-        // Desktop mode: Redirect to receipt form after success
+
         if (this.state.layoutMode === 'desktop' && this.state.selectedPickingId) {
             window.location.href = `/web#id=${this.state.selectedPickingId}&model=stock.picking&view_type=form`;
-            return; // Exit early, don't do mobile logic
+            return;
         }
         
         // Mobile mode logic:
         // Remove product from list
         this.state.products = this.state.products.filter(p => p.id !== productId);
         delete this.state.productData[productId];
-        
-        // Clear current selection
+
         this.state.currentProductId = null;
         this.state.changeReason = '';
         this.state.deletedSampleIds = [];
-        
-        // If no more products, reload pickings
+
         if (this.state.products.length === 0) {
             setTimeout(() => {
                 this.state.selectedPickingId = null;
@@ -1201,18 +856,7 @@ export class QCFormComponent extends Component {
     get selectedPicking() {
         return this.state.pickings.find(p => p.id === this.state.selectedPickingId);
     }
-    
-    get filteredPickings() {
-        const term = this.state.pickingSearchTerm.toLowerCase();
-        if (!term) return this.state.pickings;
-        
-        return this.state.pickings.filter(p => 
-            p.name.toLowerCase().includes(term) ||
-            p.origin?.toLowerCase().includes(term) ||
-            p.partner_name?.toLowerCase().includes(term)
-        );
-    }
-    
+
     get isProductSelected() {
         return this.state.currentProductId !== null;
     }
@@ -1226,10 +870,6 @@ export class QCFormComponent extends Component {
         return productData.acceptance !== 'pending';
     }
 
-    get formattedState() {
-        return JSON.stringify(this.state, null, 2);
-    }
-
     get submitButtonText() {
         if (this.state.isSubmitting) {
             return 'Menyimpan...';
@@ -1241,6 +881,4 @@ export class QCFormComponent extends Component {
     }
 }
 
-// Register as client action
 registry.category("actions").add("qc_form_owl", QCFormComponent);
-

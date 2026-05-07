@@ -3,6 +3,7 @@
 import { Component } from "@odoo/owl";
 import { SampleCard } from "../sample_card/sample_card";
 import { SampleTableRow } from "../sample_table_row/sample_table_row";
+import { scrollToAcceptanceSection } from "../qc_form/qc_form_dom_utils";
 
 export class ProductCard extends Component {
     static template = "cus_quality_control.ProductCard";
@@ -104,26 +105,13 @@ export class ProductCard extends Component {
     onAcceptAllClick() {
         this.props.onAcceptAll();
         // Auto-scroll to acceptance section after state update
-        this.scrollToAcceptanceSection();
+        scrollToAcceptanceSection(this.props.product.id, 100);
     }
-    
+
     onRejectClick() {
         this.props.onRejectClick();
     }
-    
-    scrollToAcceptanceSection() {
-        // Wait for DOM update, then scroll
-        setTimeout(() => {
-            const element = document.getElementById(`acceptance-section-${this.props.product.id}`);
-            if (element) {
-                element.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'center'
-                });
-            }
-        }, 100);
-    }
-    
+
     onCancelAcceptanceClick() {
         this.props.onCancelAcceptance();
     }
