@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Tebal -->
+        <record id="param_uom_tebal" model="cus.quality.parameter">
+            <field name="name">Tebal</field>
+            <field name="default_uom_id" ref="uom.product_uom_millimeter"/>
+            <field name="uom_ids" eval="[(6, 0, [
+                ref('uom.product_uom_millimeter'),
+                ref('uom.product_uom_cm')
+            ])]"/>
+        </record>
+        
+        <!-- Lebar -->
+        <record id="param_uom_lebar" model="cus.quality.parameter">
+            <field name="name">Lebar</field>
+            <field name="default_uom_id" ref="uom.product_uom_millimeter"/>
+            <field name="uom_ids" eval="[(6, 0, [
+                ref('uom.product_uom_millimeter'),
+                ref('uom.product_uom_cm'),
+                ref('uom.product_uom_meter')
+            ])]"/>
+        </record>
+        
+        <!-- Panjang -->
+        <record id="param_uom_panjang" model="cus.quality.parameter">
+            <field name="name">Panjang</field>
+            <field name="default_uom_id" ref="uom.product_uom_millimeter"/>
+            <field name="uom_ids" eval="[(6, 0, [
+                ref('uom.product_uom_millimeter'),
+                ref('uom.product_uom_cm'),
+                ref('uom.product_uom_meter')
+            ])]"/>
+        </record>
+        
+        <!-- Berat -->
+        <record id="param_uom_berat" model="cus.quality.parameter">
+            <field name="name">Berat</field>
+            <field name="default_uom_id" ref="uom.product_uom_kgm"/>
+            <field name="uom_ids" eval="[(6, 0, [
+                ref('uom.product_uom_gram'),
+                ref('uom.product_uom_kgm'),
+                ref('uom.product_uom_ton')
+            ])]"/>
+        </record>
+    </data>
+</odoo>

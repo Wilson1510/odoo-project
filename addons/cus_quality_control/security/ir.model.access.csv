@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cus_quality_reject_reason,cus.quality.reject.reason,model_cus_quality_reject_reason,base.group_user,1,1,1,1
+access_cus_quality_parameter,cus.quality.parameter,model_cus_quality_parameter,base.group_user,1,1,1,1
+access_cus_quality_check_sample,cus.quality.check.sample,model_cus_quality_check_sample,base.group_user,1,1,1,1
+access_cus_quality_check_sample_line,cus.quality.check.sample.line,model_cus_quality_check_sample_line,base.group_user,1,1,1,1
+access_cus_quality_check_sample_line_value,cus.quality.check.sample.line.value,model_cus_quality_check_sample_line_value,base.group_user,1,1,1,1
+access_qc_validation_wizard,qc.validation.wizard,model_qc_validation_wizard,base.group_user,1,1,1,1

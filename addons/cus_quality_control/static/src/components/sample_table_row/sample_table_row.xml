@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.SampleTableRow">
+        <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+            
+            <!-- Column 1: Sample Number -->
+            <td class="px-4 py-4 align-top border-r border-gray-200 bg-gray-50">
+                <div class="text-center">
+                    <span class="text-lg font-bold text-gray-700">
+                        <t t-esc="props.sampleNumber.toString()"/>
+                    </span>
+                </div>
+            </td>
+            
+            <!-- Column 2: Measurements -->
+            <td class="px-4 py-4 align-top border-r border-gray-200">
+                <div class="space-y-3">
+                    <t t-foreach="props.parameters" t-as="param" t-key="param.id">
+                        <div class="measurement-row">
+                            <!-- Parameter Name -->
+                            <div class="mb-2">
+                                <label class="text-sm font-semibold text-gray-700">
+                                    <t t-esc="param.name"/>:
+                                </label>
+                            </div>
+                            
+                            <!-- Compact Measurement Input -->
+                            <MeasurementInput
+                                parameter="param"
+                                values="getParameterValues(param.id)"
+                                availableUOMs="getAvailableUOMs(param)"
+                                compact="true"
+                                onValueChange="(valueIndex, value, uomId) => this.onValueChange(param.id, valueIndex, value, uomId)"
+                                onUOMChange="(valueIndex, uomId) => this.onUOMChange(param.id, valueIndex, uomId)"
+                                onAddValue="() => this.onAddValue(param.id)"
+                                onRemoveValue="(valueIndex) => this.onRemoveValue(param.id, valueIndex)"
+                            />
+                        </div>
+                    </t>
+                </div>
+            </td>
+            
+            <!-- Column 3: Sample Details (Note + Photos) -->
+            <td class="px-4 py-4 align-top">
+                <div class="space-y-3">
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">
+                            Catatan (Opsional)
+                        </label>
+                        <input type="text"
+                               t-att-value="props.sample.note"
+                               t-on-input="onNoteInput"
+                               placeholder="Ada goresan di ujung kiri"
+                               class="w-full text-sm rounded border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1.5"/>
+                    </div>
+                    
+                    <!-- Photos -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">
+                            Photos
+                        </label>
+                        <PhotoUploader
+                            label="`Tambah Foto Sampel #${props.sampleNumber}`"
+                            sampleIndex="props.sampleIndex"
+                            files="props.sample.files || []"
+                            existingPhotos="props.sample.existingPhotos || []"
+                            onPhotoAdd="(file) => this.onPhotoAdd(file)"
+                            onPhotoRemove="(fileIndex) => this.onPhotoRemove(fileIndex)"
+                            onExistingPhotoRemove="(photoId) => this.onExistingPhotoRemove(photoId)"
+                        />
+                    </div>
+                    
+                    <!-- Delete Sample Button -->
+                    <div t-if="canRemove" class="pt-2">
+                        <button t-on-click="onRemoveClick"
+                                type="button"
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 hover:text-red-800 hover:bg-red-50 border border-red-300 rounded transition-colors">
+                            <i class="fas fa-trash-alt mr-1"/>
+                            Hapus Sampel
+                        </button>
+                    </div>
+                </div>
+            </td>
+            
+        </tr>
+    </t>
+</templates>
+

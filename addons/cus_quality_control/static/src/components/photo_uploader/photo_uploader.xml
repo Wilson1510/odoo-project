@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.PhotoUploader">
+        <div class="photo-uploader">
+            <!-- Upload Button -->
+            <button t-on-click="showPhotoModal"
+                    type="button"
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                <i class="fas fa-camera mr-2"/>
+                <t t-esc="props.label"/>
+            </button>
+            
+            <!-- Hidden File Inputs -->
+            <input type="file"
+                   t-ref="cameraInput"
+                   class="hidden"
+                   multiple="multiple"
+                   accept="image/*"
+                   capture="environment"
+                   t-on-change="onFileChange"/>
+            
+            <input type="file"
+                   t-ref="galleryInput"
+                   class="hidden"
+                   multiple="multiple"
+                   accept="image/*"
+                   t-on-change="onFileChange"/>
+            
+            <span class="text-[10px] text-gray-500 font-medium ml-2">Min. 1 foto</span>
+            
+            <!-- Photo Previews -->
+            <div t-if="hasPhotos" class="flex flex-wrap gap-2 mt-2">
+                <t t-foreach="allPhotos" t-as="photo" t-key="photo.isNew ? photo.name : photo.id">
+                    <div t-attf-class="relative w-20 h-20 bg-gray-100 rounded-lg overflow-hidden group 
+                                       {{ photo.isNew ? 'border-2 border-blue-300' : 'border border-gray-300' }}">
+                        <!-- Delete Button -->
+                        <button t-if="photo.isNew"
+                                type="button"
+                                t-on-click="() => this.removeFile(photo_index)"
+                                class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow-md hover:bg-red-600 z-10">
+                            <i class="fas fa-times"/>
+                        </button>
+                        <button t-else=""
+                                type="button"
+                                t-on-click="() => this.removeExistingPhoto(photo.id)"
+                                class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow-md hover:bg-red-600 z-10">
+                            <i class="fas fa-times"/>
+                        </button>
+                        
+                        <!-- Image -->
+                        <img t-att-src="photo.url" 
+                             t-att-alt="photo.name"
+                             class="w-full h-full object-cover"/>
+                        
+                        <!-- Badge -->
+                        <span t-if="photo.isNew"
+                              class="absolute bottom-1 left-1 bg-green-500 text-white text-[10px] px-1 rounded">
+                            New
+                        </span>
+                        <span t-else=""
+                              class="absolute bottom-1 left-1 bg-blue-500 text-white text-[10px] px-1 rounded">
+                            Existing
+                        </span>
+                    </div>
+                </t>
+            </div>
+            
+            <!-- Photo Source Modal -->
+            <div t-if="state.showModal"
+                 class="fixed inset-0 z-50 overflow-y-auto">
+                <!-- Backdrop -->
+                <div class="fixed inset-0 bg-gray-900 bg-opacity-50"
+                     t-on-click="hidePhotoModal"/>
+                
+                <!-- Modal Content -->
+                <div class="flex items-center justify-center min-h-screen p-4">
+                    <div class="relative bg-white rounded-lg shadow-xl max-w-sm w-full p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 text-center">
+                            <i class="fas fa-camera text-blue-600 mr-2"/>
+                            Pilih Sumber Foto
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <!-- Camera Option -->
+                            <button t-on-click="onCameraSelect"
+                                    type="button"
+                                    class="w-full flex items-center px-4 py-3 border-2 border-blue-300 rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100">
+                                <i class="fas fa-camera text-2xl mr-3"/>
+                                <div class="text-left">
+                                    <div class="font-semibold">Ambil Foto</div>
+                                    <div class="text-xs text-blue-600">Buka kamera langsung</div>
+                                </div>
+                            </button>
+                            
+                            <!-- Gallery Option -->
+                            <button t-on-click="onGallerySelect"
+                                    type="button"
+                                    class="w-full flex items-center px-4 py-3 border-2 border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50">
+                                <i class="fas fa-image text-2xl mr-3"/>
+                                <div class="text-left">
+                                    <div class="font-semibold">Dari Galeri</div>
+                                    <div class="text-xs text-gray-600">Pilih foto yang ada</div>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <button t-on-click="hidePhotoModal"
+                                type="button"
+                                class="w-full mt-4 px-4 py-2 text-sm text-gray-600 hover:text-gray-800">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
+

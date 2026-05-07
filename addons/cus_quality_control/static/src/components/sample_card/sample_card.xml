@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.SampleCard">
+        
+        <!-- ========================================== -->
+        <!-- 📱 MOBILE LAYOUT (Card)                    -->
+        <!-- ========================================== -->
+        <div t-if="!shouldUseDesktopLayout" class="sample-card-mobile">
+        <div class="sample-card bg-white border-2 border-gray-200 rounded-lg shadow-sm overflow-hidden">
+            <!-- Header with gradient background -->
+            <div class="flex items-center justify-between bg-gradient-to-r from-blue-50 to-blue-100 px-4 py-3 border-b-2 border-blue-200">
+                <h4 class="text-base font-semibold text-black flex items-center">
+                    <i class="fas fa-vial mr-2"/>
+                    Sampel #<t t-esc="props.sampleNumber"/>
+                </h4>
+                <div class="flex items-center gap-2">
+                    <!-- Delete Button -->
+                    <button t-if="canRemove"
+                            t-on-click="onRemoveClick"
+                            type="button"
+                            class="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1.5 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-trash-alt mr-1"/>
+                        Hapus
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Card Body: Measurements -->
+            <div class="px-4 py-4 space-y-8 border-b border-gray-200">
+                <!-- Parameters -->
+                <t t-foreach="props.parameters" t-as="param" t-key="param.id">
+                    <MeasurementInput
+                        parameter="param"
+                        values="getParameterValues(param.id)"
+                        availableUOMs="getAvailableUOMs(param)"
+                        onValueChange="(valueIndex, value, uomId) => this.onValueChange(param.id, valueIndex, value, uomId)"
+                        onUOMChange="(valueIndex, uomId) => this.onUOMChange(param.id, valueIndex, uomId)"
+                        onAddValue="() => this.onAddValue(param.id)"
+                        onRemoveValue="(valueIndex) => this.onRemoveValue(param.id, valueIndex)"
+                    />
+                </t>
+            </div>
+            
+            <!-- Card Footer: Photos & Notes -->
+            <div class="px-4 py-4 bg-gray-50 rounded-b-lg space-y-3">
+                <!-- Photo Section -->
+                <div class="flex flex-col space-y-2">
+                    <PhotoUploader
+                        label="`Tambah Foto Sampel #${props.sampleNumber}`"
+                        sampleIndex="props.sampleIndex"
+                        files="props.sample.files || []"
+                        existingPhotos="props.sample.existingPhotos || []"
+                        onPhotoAdd="(file) => this.onPhotoAdd(file)"
+                        onPhotoRemove="(fileIndex) => this.onPhotoRemove(fileIndex)"
+                        onExistingPhotoRemove="(photoId) => this.onExistingPhotoRemove(photoId)"
+                    />
+                </div>
+                
+                <!-- Note Section -->
+                <div class="flex flex-col space-y-1">
+                    <label class="text-xs font-medium text-gray-600 flex items-center">
+                        <i class="fas fa-sticky-note mr-1"/>
+                        Catatan (Opsional)
+                    </label>
+                    <input type="text"
+                           t-att-value="props.sample.note"
+                           t-on-input="onNoteInput"
+                           t-att-placeholder="`Tambahkan catatan untuk sampel #${props.sampleNumber}...`"
+                           class="w-full text-sm rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2 px-3"/>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- 🖥️ DESKTOP LAYOUT (Table)                 -->
+        <!-- ========================================== -->
+        <div t-else="" class="sample-card-desktop">
+            
+        </div>
+        
+    </t>
+</templates>
+

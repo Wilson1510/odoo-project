@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.PickingSelector">
+        <div class="searchable-dropdown">
+            <!-- Search Input (like old version - uncontrolled) -->
+            <input type="text"
+                   t-ref="searchInput"
+                   t-on-focus="onFocus"
+                   t-on-input="onInput"
+                   t-att-disabled="props.disabled"
+                   t-att-readonly="props.disabled"
+                   placeholder="Ketik untuk mencari receipt (PO, Nama, atau Supplier)..."
+                   autocomplete="off"
+                   t-attf-class="w-full border text-sm rounded-lg block p-2.5 {{ props.disabled ? 'bg-gray-200 border-gray-300 text-gray-500 cursor-not-allowed' : 'bg-gray-50 border-gray-300 text-gray-900 focus:ring-blue-500 focus:border-blue-500' }}"/>
+            
+            <!-- Dropdown List -->
+            <div t-if="state.isOpen" 
+                 class="searchable-dropdown-list">
+                <t t-if="filteredPickings.length === 0">
+                    <div class="searchable-dropdown-empty">
+                        Tidak ada receipt yang cocok
+                    </div>
+                </t>
+                <t t-else="">
+                    <div t-foreach="filteredPickings" t-as="picking" t-key="picking.id"
+                         t-on-click="() => this.onPickingClick(picking.id)"
+                         t-attf-class="searchable-dropdown-item {{ picking.id === props.selectedPickingId ? 'selected' : '' }}">
+                        <div class="text-sm font-medium text-gray-900">
+                            <t t-esc="picking.origin"/> - <t t-esc="picking.name"/> - <t t-esc="picking.partner_name"/> (<t t-esc="picking.product_count || 0"/> Barang)
+                        </div>
+                    </div>
+                </t>
+            </div>
+            
+            <!-- Backdrop to close dropdown -->
+            <div t-if="state.isOpen"
+                 t-on-click="closeDropdown"
+                 class="fixed inset-0 z-0"/>
+        </div>
+    </t>
+</templates>
+

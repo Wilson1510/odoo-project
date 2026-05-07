@@ -29,11 +29,3 @@ class QualityCheck(models.Model):
                 rec.point_id.title or '',
             ]
             rec.name = ' - '.join(filter(None, parts))
-
-    def do_measure(self):
-        """
-        Stub for compatibility with the enterprise call from the method.
-        In Enterprise, it triggers the pass/fail logic.
-        In this module, the measurement logic is already handled in quality.check.sample.
-        """
-        return True

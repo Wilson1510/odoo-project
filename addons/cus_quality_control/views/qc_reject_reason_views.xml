@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="qc_reject_reason_view_tree" model="ir.ui.view">
+        <field name="name">cus.quality.reject.reason.tree</field>
+        <field name="model">cus.quality.reject.reason</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="qc_reject_reason_view_form" model="ir.ui.view">
+        <field name="name">cus.quality.reject.reason.form</field>
+        <field name="model">cus.quality.reject.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="active" widget="boolean_button"
+                               options="{'terminology': 'archive'}"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="qc_reject_reason_action" model="ir.actions.act_window">
+        <field name="name">Quality Rejection Reasons</field>
+        <field name="res_model">cus.quality.reject.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first rejection reason
+            </p>
+            <p>
+                Define standard rejection reasons for QC process.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_qc_reject_reason"
+              name="Quality Rejection Reasons"
+              parent="ent_quality.menu_quality_configuration"
+              action="qc_reject_reason_action"
+              sequence="30"/>
+</odoo>
+

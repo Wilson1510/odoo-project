@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.ProductCard">
+        <div class="product-card space-y-4">
+            
+            <!-- Product Header -->
+            <div class="border-t pt-4">
+                <h3 class="text-lg font-semibold text-gray-900" t-esc="props.product.product_name"/>
+            </div>
+            
+            <!-- Quantity Info -->
+            <div class="bg-blue-50 p-3 rounded-md">
+                <span class="text-sm font-medium text-blue-700">Kuantitas:</span>
+                <span class="text-sm font-bold text-blue-800 ml-1" t-esc="props.product.qty"/>
+                <span class="text-sm text-blue-700 ml-1" t-esc="props.product.uom"/>
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- MOBILE LAYOUT: Sample Cards (Existing)       -->
+            <!-- ============================================ -->
+            <t t-if="props.layoutMode !== 'desktop'">
+            <div class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+                <div class="mb-4">
+                    <h4 class="text-base font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-clipboard-list mr-2 text-blue-600"/>
+                        Sampel Pengukuran
+                    </h4>
+                </div>
+                
+                <!-- Sample Cards -->
+                <div class="space-y-4 mb-3">
+                    <t t-foreach="props.productData?.samples || []" t-as="sample" t-key="sample._uid">
+                        <SampleCard
+                            sampleNumber="sample.sampleNumber"
+                            sampleIndex="sample_index"
+                            sample="sample"
+                            parameters="props.product.parameters"
+                            productId="props.product.id"
+                            canDelete="canRemoveSample"
+                            layoutMode="props.layoutMode"
+                            onRemove="props.onRemoveSample"
+                            onMeasurementChange="props.onMeasurementChange"
+                            onAddMeasurementValue="props.onAddMeasurementValue"
+                            onRemoveMeasurementValue="props.onRemoveMeasurementValue"
+                            onNoteChange="props.onNoteChange"
+                            onFilesAdd="props.onFilesAdd"
+                            onFileRemove="props.onFileRemove"
+                            onExistingPhotoRemove="props.onExistingPhotoRemove"
+                        />
+                    </t>
+                </div>
+                
+                <!-- Add Sample Button -->
+                <button t-on-click="onAddSampleClick"
+                        t-att-disabled="!canAddSample"
+                        t-attf-class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white {{ canAddSample ? 'bg-green-600 hover:bg-green-700 focus:ring-green-500 cursor-pointer' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2">
+                    <i class="fas fa-plus mr-1.5"/>
+                    Tambah Sampel
+                    <t t-if="!canAddSample">
+                        <span class="ml-1.5 text-xs">(Maks: <t t-esc="maxSamples"/>)</span>
+                    </t>
+                </button>
+            </div>
+            </t>
+            
+            <!-- ============================================ -->
+            <!-- DESKTOP LAYOUT: Table View (NEW)            -->
+            <!-- ============================================ -->
+            <t t-else="">
+                <div class="desktop-table-container bg-white rounded-lg border border-gray-300 shadow-sm overflow-hidden">
+                    <table class="w-full table-fixed border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 border-b border-gray-300">
+                                <th class="w-16 px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-gray-300">
+                                    #
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-gray-300">
+                                    Measurements
+                                </th>
+                                <th class="w-80 px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                    Sample Details
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Use SampleTableRow Component -->
+                            <t t-foreach="props.productData?.samples || []" t-as="sample" t-key="sample._uid">
+                                <SampleTableRow
+                                    sampleNumber="sample.sampleNumber"
+                                    sampleIndex="sample_index"
+                                    sample="sample"
+                                    parameters="props.product.parameters"
+                                    productId="props.product.id"
+                                    canDelete="canRemoveSample"
+                                    onRemove="props.onRemoveSample"
+                                    onMeasurementChange="props.onMeasurementChange"
+                                    onAddMeasurementValue="props.onAddMeasurementValue"
+                                    onRemoveMeasurementValue="props.onRemoveMeasurementValue"
+                                    onNoteChange="props.onNoteChange"
+                                    onFilesAdd="props.onFilesAdd"
+                                    onFileRemove="props.onFileRemove"
+                                    onExistingPhotoRemove="props.onExistingPhotoRemove"
+                                />
+                            </t>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Add Sample Button (Below Table) -->
+                    <div class="px-4 py-3 bg-gray-50 border-t border-gray-300">
+                        <button t-on-click="onAddSampleClick"
+                                t-att-disabled="!canAddSample"
+                                t-attf-class="inline-flex items-center px-3 py-2 text-sm font-medium border rounded transition-colors {{ canAddSample ? 'text-blue-600 hover:text-blue-800 hover:bg-blue-50 border-blue-300 cursor-pointer' : 'text-gray-400 bg-gray-100 border-gray-300 cursor-not-allowed' }}">
+                            <i class="fas fa-plus mr-2"/>
+                            Tambah Sampel Baru
+                            <t t-if="!canAddSample">
+                                <span class="ml-2 text-xs">(Maksimal <t t-esc="maxSamples"/> sampel)</span>
+                            </t>
+                        </button>
+                    </div>
+                </div>
+            </t>
+            
+            <!-- Acceptance/Rejection Container -->
+            <div t-attf-id="acceptance-section-{{ props.product.id }}" class="mt-4 acceptance-section">
+                
+                <!-- Pending State: Show Accept/Reject Buttons -->
+                <t t-if="isPending">
+                    <div class="space-y-3">
+                        <!-- Question Label -->
+                        <p class="text-sm font-medium text-gray-700">
+                            Apakah semua hasil pemeriksaan barang sudah sesuai standar?
+                        </p>
+                        
+                        <!-- Buttons -->
+                        <div class="flex gap-2">
+                            <button t-on-click="onAcceptAllClick"
+                                    class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors">
+                                <i class="fas fa-check mr-2"/>
+                                Iya
+                            </button>
+                            <button t-on-click="onRejectClick"
+                                    class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+                                <i class="fas fa-times mr-2"/>
+                                Tidak
+                            </button>
+                        </div>
+                    </div>
+                </t>
+                
+                <!-- Accepted State -->
+                <t t-if="isAccepted">
+                    <div class="p-4 rounded-md bg-blue-50 border border-blue-200">
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-blue-600 mr-2 mt-0.5 text-lg"/>
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-gray-800">Semua hasil pemeriksaan sesuai standar</h3>
+                                <p class="text-xs text-gray-600 mt-1">
+                                    Semua barang telah diperiksa dan hasil pemeriksaan sesuai standar dan kualitas yang ditetapkan.
+                                </p>
+                            </div>
+                        </div>
+                        <button t-on-click="onCancelAcceptanceClick"
+                                type="button"
+                                class="inline-flex items-center px-3 py-1.5 mt-3 border border-gray-300 text-xs font-medium rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                            Ubah
+                        </button>
+                    </div>
+                </t>
+                
+                <!-- Rejected State -->
+                <t t-if="isRejected">
+                    <div class="p-4 rounded-md bg-orange-50 border border-orange-200">
+                        <div class="flex items-start">
+                            <i class="fas fa-exclamation-circle text-orange-600 mr-2 mt-0.5 text-lg"/>
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-gray-800" t-esc="rejectionTitle"/>
+                                <div class="text-xs text-gray-600 mt-2 space-y-1">
+                                    <p t-if="rejectionInfo">
+                                        <span class="font-medium">Alasan:</span> <t t-esc="rejectionInfo.reason_name"/>
+                                    </p>
+                                    <p t-if="rejectionInfo">
+                                        <span class="font-medium">Jumlah:</span> <t t-esc="rejectionInfo.qty_rejected"/> Lbr
+                                    </p>
+                                    <p t-if="rejectionInfo?.notes">
+                                        <span class="font-medium">Keterangan:</span> <t t-esc="rejectionInfo.notes"/>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <button t-on-click="onCancelAcceptanceClick"
+                                type="button"
+                                class="inline-flex items-center px-3 py-1.5 mt-3 border border-gray-300 text-xs font-medium rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-colors">
+                            Ubah
+                        </button>
+                    </div>
+                </t>
+                
+            </div>
+            
+        </div>
+    </t>
+</templates>
+

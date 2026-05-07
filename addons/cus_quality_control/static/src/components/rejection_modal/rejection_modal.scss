@@ -1,0 +1,57 @@
+.rejection-modal {
+    // Smooth fade-in animation
+    animation: fadeIn 0.2s ease-out;
+    
+    // Modal content slide-in
+    .bg-white {
+        animation: slideUp 0.3s ease-out;
+    }
+    
+    // Input focus states
+    input[type="number"],
+    textarea,
+    select {
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        
+        &:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+    }
+    
+    // Button hover effects
+    button {
+        transition: all 0.2s ease;
+        
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        &:active {
+            transform: translateY(0);
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+

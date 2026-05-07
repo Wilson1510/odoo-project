@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="qc_parameter_uom_view_form" model="ir.ui.view">
+        <field name="name">cus.quality.parameter.form</field>
+        <field name="model">cus.quality.parameter</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" placeholder="e.g., Tebal, Lebar, Berat"/>
+                        <field name="default_uom_id"/>
+                        <field name="uom_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="qc_parameter_uom_view_tree" model="ir.ui.view">
+        <field name="name">cus.quality.parameter.tree</field>
+        <field name="model">cus.quality.parameter</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="default_uom_id"/>
+                <field name="uom_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_qc_parameter_uom" model="ir.actions.act_window">
+        <field name="name">QC Parameter UOM</field>
+        <field name="res_model">cus.quality.parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first QC Parameter UOM Configuration
+            </p>
+            <p>
+                Configure allowed units of measure for each quality control parameter.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_qc_parameter_uom"
+              name="QC Parameter UOM"
+              parent="ent_quality.menu_quality_configuration"
+              action="action_qc_parameter_uom"
+              sequence="50"/>
+</odoo>

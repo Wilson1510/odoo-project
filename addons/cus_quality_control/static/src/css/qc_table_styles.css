@@ -1,0 +1,62 @@
+/* QC Table Styles */
+
+/* Hide child rows by default */
+.hidden {
+    display: none !important;
+}
+
+/* Parent row styling */
+.parent-row {
+    cursor: pointer;
+}
+
+/* Toggle cell styling */
+.toggle-cell {
+    cursor: pointer;
+    user-select: none;
+}
+
+.toggle-cell:hover {
+    background-color: #f3f4f6;
+}
+
+/* Arrow styling - Modern icon design */
+.toggle-cell .arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
+    font-size: 14px;
+    color: #3b82f6; /* Blue color */
+    background-color: #eff6ff; /* Light blue background */
+    border-radius: 4px;
+    transition: all 0.15s ease;
+    vertical-align: middle;
+    font-weight: normal;
+}
+
+/* Hover effect for arrow */
+.toggle-cell:hover .arrow {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    transform: scale(1.15);
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+/* Active/click effect */
+.toggle-cell:active .arrow {
+    transform: scale(1.05);
+}
+
+/* Child row styling */
+.child-row {
+    background-color: #f9fafb;
+}
+
+/* Optional: Add smooth transition when showing/hiding */
+.child-row.hidden {
+    display: none;
+}
+

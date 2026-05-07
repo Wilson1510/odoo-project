@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.QCFormComponent">
+        <div class="o_action o_view_controller">
+            <div class="o_content">
+                <div t-attf-class="qc-form-owl-container layout-{{ state.layoutMode }}">
+            
+                    <!-- Header (Conditional Styling) -->
+                    <header t-attf-class="p-4 shadow-md sticky top-0 z-10 {{ state.layoutMode === 'desktop' ? 'bg-white text-gray-900' : 'bg-blue-600 text-white' }}">
+                        <div class="flex items-center space-x-3">
+                            <h1 t-attf-class="text-xl font-bold flex-1 {{ state.layoutMode === 'desktop' ? 'text-gray-900' : 'text-white' }}" t-esc="headerTitle"/>
+                        </div>
+                    </header>
+                    
+                    <main class="p-4 space-y-6 pb-6">
+                        
+                        <!-- Loading Indicator -->
+                        <div t-if="state.isLoading" class="text-center py-8">
+                            <i class="fas fa-spinner fa-spin fa-2x text-blue-600"/>
+                            <p class="mt-2 text-gray-600">Memuat data...</p>
+                        </div>
+                        
+                        <t t-else="">
+                            
+                            <!-- Mode Selector -->
+                            <section t-if="!state.existingQCData" class="space-y-2">
+                                <div class="flex gap-2">
+                                    <button t-on-click="() => this.onModeChange('create')"
+                                            t-attf-class="flex-1 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors
+                                                        {{ state.mode === 'create' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                                        ➕ Lakukan QC
+                                    </button>
+                                    <button t-on-click="() => this.onModeChange('edit')"
+                                            t-attf-class="flex-1 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors
+                                                        {{ state.mode === 'edit' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                                        ✏️ Edit Data QC
+                                    </button>
+                                </div>
+                            </section>
+                            
+                            <!-- Picking Selection (Always visible like old version) -->
+                            <section class="space-y-2">
+                                <!-- Label: Only show in mobile mode -->
+                                <label t-if="state.layoutMode !== 'desktop'" class="block text-sm font-medium text-gray-700">
+                                    1. Pilih Resi
+                                </label>
+                                <PickingSelector
+                                    pickings="state.pickings"
+                                    selectedPickingId="state.selectedPickingId"
+                                    onSelect="(id) => this.onPickingSelect(id)"
+                                    disabled="state.layoutMode === 'desktop'"
+                                />
+                            </section>
+                            
+                            <!-- QC Content Area -->
+                            <t t-if="state.selectedPickingId">
+                                
+                                <!-- Product Selection -->
+                                <section class="space-y-2">
+                                    <!-- Label: Only show in mobile mode -->
+                                    <label t-if="state.layoutMode !== 'desktop'" class="block text-sm font-medium text-gray-700">
+                                        2. Pilih Produk
+                                    </label>
+                                    <label t-else="" class="block text-sm font-medium text-gray-700">
+                                        Pilih Produk
+                                    </label>
+                                    <select t-on-change="onProductSelectChange"
+                                            class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5">
+                                        <option value="">-- Pilih Produk --</option>
+                                        <t t-foreach="state.products" t-as="product" t-key="product.id">
+                                            <!-- Only show products with quality points (parameters) -->
+                                            <option t-if="product.parameters &amp;&amp; product.parameters.length > 0" 
+                                                    t-att-value="product.id" 
+                                                    t-att-disabled="product.is_submitted and state.mode === 'create'">
+                                                <t t-esc="`${product.product_name} (${product.qty} ${product.uom})`"/>
+                                                <t t-if="product.is_submitted"> - Sudah diisi</t>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </section>
+                                
+                                <!-- Product Form using ProductCard Component -->
+                                <t t-if="currentProduct and currentProductData">
+                                    <ProductCard
+                                        product="currentProduct"
+                                        productData="currentProductData"
+                                        layoutMode="state.layoutMode"
+                                        onAddSample="() => this.onAddSample(currentProduct.id)"
+                                        onRemoveSample="(productId, sampleNumber) => this.onRemoveSample(productId, sampleNumber)"
+                                        onMeasurementChange="(productId, sampleIndex, paramId, valueIndex, value, uomId) => this.onMeasurementChange(productId, sampleIndex, paramId, valueIndex, value, uomId)"
+                                        onAddMeasurementValue="(productId, sampleIndex, paramId) => this.onAddMeasurementValue(productId, sampleIndex, paramId)"
+                                        onRemoveMeasurementValue="(productId, sampleIndex, paramId, valueIndex) => this.onRemoveMeasurementValue(productId, sampleIndex, paramId, valueIndex)"
+                                        onNoteChange="(productId, sampleIndex, note) => this.onNoteChange(productId, sampleIndex, note)"
+                                        onFilesAdd="(productId, sampleIndex, files) => this.onFilesAdd(productId, sampleIndex, files)"
+                                        onFileRemove="(productId, sampleIndex, fileIndex) => this.onFileRemove(productId, sampleIndex, fileIndex)"
+                                        onExistingPhotoRemove="(productId, sampleIndex, photoId) => this.onExistingPhotoRemove(productId, sampleIndex, photoId)"
+                                        onAcceptAll="() => this.onAcceptAll(currentProduct.id)"
+                                        onRejectClick="() => this.onRejectClick(currentProduct.id)"
+                                        onCancelAcceptance="() => this.onCancelAcceptance(currentProduct.id)"
+                                    />
+                                </t>
+                                
+                                <!-- Messages -->
+                                <div t-if="state.successMessage" class="p-3 rounded-md bg-green-100 text-green-700 text-sm">
+                                    <t t-esc="state.successMessage"/>
+                                </div>
+                                <div t-if="state.errorMessage" class="p-3 rounded-md bg-red-100 text-red-700 text-sm">
+                                    <t t-esc="state.errorMessage"/>
+                                </div>
+                                
+                            </t>
+                        </t>
+                    </main>
+                    
+                    <!-- Footer (Conditional Styling) -->
+                    <footer t-if="currentProduct and canSubmit" 
+                            t-attf-class="sticky bottom-0 bg-white p-4 border-t shadow-lg z-10 {{ state.layoutMode === 'desktop' ? 'border-gray-300' : 'border-gray-200' }}">
+                        
+                        <!-- Mobile: Full width submit button -->
+                        <button t-if="state.layoutMode !== 'desktop'"
+                                t-on-click="onSubmit"
+                                t-att-disabled="state.isSubmitting"
+                                class="w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:bg-gray-400 transition-all">
+                            <t t-esc="submitButtonText"/>
+                        </button>
+                        
+                        <!-- Desktop: Back + Submit buttons -->
+                        <div t-else="" class="flex justify-between items-center gap-4 max-w-7xl mx-auto">
+                            <button t-on-click="onBackClick"
+                                    type="button"
+                                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-all">
+                                Kembali
+                            </button>
+                            <button t-on-click="onSubmit"
+                                    t-att-disabled="state.isSubmitting"
+                                    class="inline-flex items-center px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:bg-gray-400 transition-all">
+                                <t t-esc="submitButtonText"/>
+                            </button>
+                        </div>
+                    </footer>
+            
+                    <!-- Rejection Modal -->
+                    <RejectionModal
+                        show="state.showRejectionModal"
+                        productName="currentProduct?.product_name || ''"
+                        maxQty="currentProduct?.qty || 0"
+                        uom="currentProduct?.uom || ''"
+                        rejectReasons="state.rejectReasons"
+                        existingRejection="currentProductData?.rejection"
+                        onConfirm="(data) => this.onRejectionConfirm(data)"
+                        onCancel="() => this.onRejectionCancel()"
+                    />
+                    
+                    <!-- Change Reason Modal (Edit Mode) -->
+                    <ChangeReasonModal
+                        show="state.showChangeReasonModal"
+                        onConfirm="(reason) => this.onChangeReasonConfirm(reason)"
+                        onCancel="() => this.onChangeReasonCancel()"
+                    />
+                
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
+

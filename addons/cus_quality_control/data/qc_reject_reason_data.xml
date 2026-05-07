@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Visual Defects -->
+        <record id="reject_reason_broken" model="cus.quality.reject.reason">
+            <field name="name">Patah/Pecah</field>
+            <field name="description">Barang dalam kondisi patah atau pecah</field>
+        </record>
+        
+        <record id="reject_reason_scratch" model="cus.quality.reject.reason">
+            <field name="name">Tergores/Lecet</field>
+            <field name="description">Permukaan barang tergores atau lecet</field>
+        </record>
+        
+        <record id="reject_reason_dent" model="cus.quality.reject.reason">
+            <field name="name">Penyok</field>
+            <field name="description">Barang mengalami penyok atau deformasi</field>
+        </record>
+
+        <!-- Material Defects -->
+        <record id="reject_reason_rust" model="cus.quality.reject.reason">
+            <field name="name">Berkarat</field>
+            <field name="description">Barang mengalami korosi/karat</field>
+        </record>
+        
+        <record id="reject_reason_discolor" model="cus.quality.reject.reason">
+            <field name="name">Warna Tidak Sesuai</field>
+            <field name="description">Warna barang tidak sesuai spesifikasi</field>
+        </record>
+
+        <!-- Dimension Defects -->
+        <record id="reject_reason_dim_out" model="cus.quality.reject.reason">
+            <field name="name">Dimensi Tidak Sesuai</field>
+            <field name="description">Ukuran barang di luar toleransi yang ditentukan</field>
+        </record>
+        
+        <record id="reject_reason_oversize" model="cus.quality.reject.reason">
+            <field name="name">Ukuran Terlalu Besar</field>
+            <field name="description">Ukuran barang melebihi batas maksimum</field>
+        </record>
+        
+        <record id="reject_reason_undersize" model="cus.quality.reject.reason">
+            <field name="name">Ukuran Terlalu Kecil</field>
+            <field name="description">Ukuran barang kurang dari batas minimum</field>
+        </record>
+
+        <!-- Packaging Defects -->
+        <record id="reject_reason_pkg_damage" model="cus.quality.reject.reason">
+            <field name="name">Kemasan Rusak</field>
+            <field name="description">Kemasan barang mengalami kerusakan</field>
+        </record>
+        
+        <record id="reject_reason_pkg_wet" model="cus.quality.reject.reason">
+            <field name="name">Kemasan Basah</field>
+            <field name="description">Kemasan barang dalam kondisi basah/lembab</field>
+        </record>
+
+        <!-- Other -->
+        <record id="reject_reason_other" model="cus.quality.reject.reason">
+            <field name="name">Lainnya</field>
+            <field name="description">Alasan penolakan lainnya (lihat catatan)</field>
+        </record>
+    </data>
+</odoo>
+

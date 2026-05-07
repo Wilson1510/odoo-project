@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- QC Validation Wizard Form View -->
+        <record id="view_qc_validation_wizard_form" model="ir.ui.view">
+            <field name="name">qc.validation.wizard.form</field>
+            <field name="model">qc.validation.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Konfirmasi Validasi QC">
+                    <field name="picking_id" invisible="1"/>
+                    <field name="has_failed_items" invisible="1"/>
+                    
+                    <sheet>
+                        <div class="alert alert-warning" role="alert" 
+                             invisible="not has_failed_items">
+                            <field name="validation_message" 
+                                   nolabel="1" 
+                                   readonly="1"
+                                   style="font-family: monospace; white-space: pre-wrap; font-size: 13px;"/>
+                        </div>
+                        <div class="alert alert-success" role="alert" 
+                             invisible="has_failed_items">
+                            <field name="validation_message" 
+                                   nolabel="1" 
+                                   readonly="1"
+                                   style="font-family: monospace; white-space: pre-wrap; font-size: 13px;"/>
+                        </div>
+                    </sheet>
+                    
+                    <footer>
+                        <button name="action_confirm_validation" 
+                                string="Validasi" 
+                                type="object" 
+                                class="btn-primary"/>
+                        <button string="Batal" 
+                                class="btn-secondary" 
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>
+

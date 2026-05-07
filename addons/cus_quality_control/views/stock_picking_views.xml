@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Add Quality Control tab to Stock Picking form view -->
+        <record id="view_picking_form_quality_control" model="ir.ui.view">
+            <field name="name">stock.picking.form.quality.control</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <!-- Add Quality Control page after Note page -->
+                <xpath expr="//page[@name='note']" position="after">
+                    <page name="cus_quality_control" string="Quality Control">
+                        <field name="cus_is_qc_validated" invisible="1"/>
+                        <div class="mb-3 mx-4 d-flex justify-content-between" invisible="not cus_quality_control or state == 'done' or cus_is_qc_validated">
+                            <button name="action_open_qc_validation_wizard" 
+                                    type="object" 
+                                    string="Validasi Hasil Pengukuran QC"
+                                    class="btn btn-primary"/>
+                            <button name="action_open_qc_edit_form_owl" 
+                                    type="object" 
+                                    string="✏️"
+                                    class="btn btn-primary"/>
+                        </div>
+                        <div class="oe_form_field_html">
+                            <field name="cus_quality_control" readonly="1"/>
+                        </div>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

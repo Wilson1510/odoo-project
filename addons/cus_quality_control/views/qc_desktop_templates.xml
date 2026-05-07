@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="qc_desktop_page" name="QC Desktop Page">
+        <t t-call="web.frontend_layout">
+            <t t-set="head">
+                <!-- <script src="/cus_quality_control/static/src/lib/tailwind.min.js"></script> -->
+                <script src="https://cdn.tailwindcss.com"></script>
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+                <style>
+                    body { font-family: 'Inter', sans-serif; }
+                    input[type="number"]::-webkit-inner-spin-button,
+                    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+                    input[type="number"] { -moz-appearance: textfield; }
+                    
+                    /* Ensure .hidden class always works */
+                    .hidden { display: none !important; }
+                    
+                    /* Searchable Dropdown Styles */
+                    .searchable-dropdown {
+                        position: relative;
+                    }
+                    .searchable-dropdown-list {
+                        position: absolute;
+                        top: 100%;
+                        left: 0;
+                        right: 0;
+                        background: white;
+                        border: 1px solid #d1d5db;
+                        border-radius: 0.5rem;
+                        margin-top: 0.25rem;
+                        max-height: 300px;
+                        overflow-y: auto;
+                        z-index: 50;
+                        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                    }
+                    .searchable-dropdown-item {
+                        padding: 0.75rem;
+                        cursor: pointer;
+                        border-bottom: 1px solid #f3f4f6;
+                        transition: background-color 0.15s ease;
+                    }
+                    .searchable-dropdown-item:hover {
+                        background-color: #eff6ff;
+                    }
+                    .searchable-dropdown-item:last-child {
+                        border-bottom: none;
+                    }
+                    .searchable-dropdown-item.selected {
+                        background-color: #dbeafe;
+                    }
+                    .searchable-dropdown-empty {
+                        padding: 1rem;
+                        text-align: center;
+                        color: #6b7280;
+                        font-size: 0.875rem;
+                    }
+                    
+                    /* ============================================ */
+                    /* DESKTOP QC MODE STYLES                       */
+                    /* ============================================ */
+                    
+                    .qc-desktop-mode {
+                        background: #f5f7fa;
+                        min-height: 100vh;
+                        padding-bottom: 100px;
+                    }
+                    
+                    /* Desktop Header */
+                    .qc-desktop-mode .qc-desktop-header {
+                        background: white;
+                        border-bottom: 1px solid #e5e7eb;
+                        padding: 20px 32px;
+                        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+                        position: sticky;
+                        top: 0;
+                        z-index: 100;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-header-content {
+                        max-width: 1600px;
+                        margin: 0 auto;
+                        display: flex;
+                        align-items: center;
+                        gap: 24px;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-back-btn {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 10px 20px;
+                        background: #f3f4f6;
+                        border: 1px solid #d1d5db;
+                        border-radius: 8px;
+                        color: #374151;
+                        font-weight: 500;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-back-btn:hover {
+                        background: #e5e7eb;
+                        border-color: #9ca3af;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-title-group {
+                        flex: 1;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-title {
+                        font-size: 22px;
+                        font-weight: 700;
+                        color: #111827;
+                        margin: 0 0 4px 0;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-subtitle {
+                        font-size: 14px;
+                        color: #6b7280;
+                        margin: 0;
+                    }
+                    
+                    /* Desktop Main Content */
+                    .qc-desktop-mode .qc-desktop-main {
+                        padding: 32px 0;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-container {
+                        max-width: 1600px;
+                        margin: 0 auto;
+                        padding: 0 32px;
+                    }
+                    
+                    /* Desktop Cards */
+                    .qc-desktop-mode .qc-hidden {
+                        display: none;
+                    }
+                    .qc-desktop-mode .qc-desktop-card {
+                        background: white;
+                        border-radius: 16px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+                        margin-bottom: 24px;
+                        overflow: hidden;
+                        border: 1px solid #e5e7eb;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-card-header {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        padding: 20px 28px;
+                        color: white;
+                        font-size: 16px;
+                        font-weight: 600;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-card-body {
+                        padding: 28px;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-label {
+                        display: block;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #374151;
+                        margin-bottom: 8px;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-input {
+                        width: 100%;
+                        padding: 12px 16px;
+                        border: 2px solid #e5e7eb;
+                        border-radius: 10px;
+                        font-size: 15px;
+                        transition: all 0.2s;
+                        background: #f9fafb;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-input:focus {
+                        outline: none;
+                        border-color: #667eea;
+                        background: white;
+                        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                    }
+                    
+                    /* Messages */
+                    .qc-desktop-mode .qc-desktop-message {
+                        padding: 16px 20px;
+                        border-radius: 12px;
+                        margin-bottom: 20px;
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        font-size: 15px;
+                        font-weight: 500;
+                    }
+                    
+                    /* Ensure hidden class works */
+                    .qc-desktop-mode .qc-desktop-message.hidden {
+                        display: none !important;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-message-success {
+                        background: #d1fae5;
+                        color: #065f46;
+                        border: 1px solid #10b981;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-message-error {
+                        background: #fee2e2;
+                        color: #991b1b;
+                        border: 1px solid #ef4444;
+                    }
+                    
+                    /* Product Forms Container */
+                    .qc-desktop-mode .qc-desktop-product-forms {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 24px;
+                    }
+                    
+                    /* Override Sample Cards for Desktop Grid */
+                    .qc-desktop-mode #sample-cards-container-1,
+                    .qc-desktop-mode #sample-cards-container-2,
+                    .qc-desktop-mode #sample-cards-container-3,
+                    .qc-desktop-mode #sample-cards-container-4,
+                    .qc-desktop-mode #sample-cards-container-5,
+                    .qc-desktop-mode [id^="sample-cards-container-"] {
+                        display: grid !important;
+                        grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)) !important;
+                        gap: 20px !important;
+                        margin-top: 20px !important;
+                    }
+                    
+                    .qc-desktop-mode .sample-card {
+                        margin-top: 0 !important;
+                        margin-bottom: 0 !important;
+                        transition: all 0.3s ease !important;
+                    }
+                    
+                    .qc-desktop-mode .sample-card:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15) !important;
+                    }
+                    
+                    /* Accept/Reject Buttons - Horizontal Layout */
+                    .qc-desktop-mode .accept-all-btn {
+                        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+                        border: none !important;
+                        padding: 14px 28px !important;
+                        font-size: 15px !important;
+                        font-weight: 600 !important;
+                        border-radius: 10px !important;
+                        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+                    }
+                    
+                    .qc-desktop-mode .reject-btn {
+                        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+                        border: none !important;
+                        padding: 14px 28px !important;
+                        font-size: 15px !important;
+                        font-weight: 600 !important;
+                        border-radius: 10px !important;
+                        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+                    }
+                    
+                    /* Desktop Footer */
+                    .qc-desktop-mode .qc-desktop-footer {
+                        position: fixed;
+                        bottom: 0;
+                        left: 0;
+                        right: 0;
+                        background: white;
+                        border-top: 1px solid #e5e7eb;
+                        padding: 20px 32px;
+                        box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+                        z-index: 100;
+                    }
+                    
+                    /* Ensure hidden class works for footer */
+                    .qc-desktop-mode .qc-desktop-footer.hidden {
+                        display: none !important;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-footer-content {
+                        max-width: 1600px;
+                        margin: 0 auto;
+                        display: flex;
+                        justify-content: flex-end;
+                        gap: 16px;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-submit-btn {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 16px 40px;
+                        border: none;
+                        border-radius: 12px;
+                        font-size: 16px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+                        transition: all 0.3s;
+                    }
+                    
+                    /* Ensure hidden class works for submit button */
+                    .qc-desktop-mode .qc-desktop-submit-btn.hidden {
+                        display: none !important;
+                    }
+                    
+                    .qc-desktop-mode .qc-desktop-submit-btn:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+                    }
+                </style>
+            </t>
+
+            <!-- Desktop QC Mode Wrapper -->
+            <div class="qc-desktop-mode">
+                
+                <!-- Hidden element for edit mode data -->
+                <div id="existing-qc-data" 
+                     style="display: none;" 
+                     t-att-data-json="existing_data or ''"
+                     t-att-data-edit-mode="edit_mode or False">
+                </div>
+                
+                <header class="qc-desktop-header">
+                    <div class="qc-desktop-header-content">
+                        <button id="back-btn" type="button" class="qc-desktop-back-btn" title="Kembali">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back to Receipt</span>
+                        </button>
+                        <div class="qc-desktop-title-group">
+                            <h1 class="qc-desktop-title">
+                                <span t-if="edit_mode">Edit </span>Quality Control Form
+                            </h1>
+                            <p class="qc-desktop-subtitle" id="qc-receipt-info">Loading...</p>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="qc-desktop-main">
+                    <!-- Desktop Container -->
+                    <div class="qc-desktop-container">
+                        <!-- Receipt Section Card -->
+                        <div class="qc-desktop-card qc-hidden">
+                            <div class="qc-desktop-card-header">
+                                <i class="fas fa-receipt"></i> Receipt Selection
+                            </div>
+                            <div class="qc-desktop-card-body">
+                                <section class="qc-receipt-section">
+                                    <label for="receipt-search-input" class="qc-desktop-label">1. Select Receipt</label>
+                                    <div class="searchable-dropdown">
+                                        <input 
+                                            type="text" 
+                                            id="receipt-search-input" 
+                                            placeholder="Type to search receipt (PO, Name, or Supplier)..."
+                                            class="qc-desktop-input"
+                                            autocomplete="off"
+                                        />
+                                        <input type="hidden" id="receipt-select" />
+                                        <div id="receipt-dropdown-list" class="searchable-dropdown-list hidden"></div>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        <!-- Messages -->
+                        <div id="success-message" class="hidden qc-desktop-message qc-desktop-message-success">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Data berhasil disimpan.</span>
+                        </div>
+                        <div id="error-message" class="hidden qc-desktop-message qc-desktop-message-error"></div>
+
+                        <!-- QC Content Area -->
+                        <div id="qc-content-area" class="hidden qc-desktop-content">
+                            <!-- Product Selection Card -->
+                            <div class="qc-desktop-card">
+                                <div class="qc-desktop-card-header">
+                                    <i class="fas fa-box"></i> Product Selection
+                                </div>
+                                <div class="qc-desktop-card-body">
+                                    <section id="product-selection-area"></section>
+                                </div>
+                            </div>
+
+                            <!-- Product Form Container -->
+                            <section id="product-form-container" class="qc-desktop-product-forms"></section>
+                        </div>
+                    </div>
+                </main>
+
+                <footer id="action-footer" class="hidden qc-desktop-footer">
+                    <div class="qc-desktop-footer-content">
+                        <button id="submit-product-btn" type="button" class="hidden qc-desktop-submit-btn">
+                            <i class="fas fa-save"></i>
+                            <span>Save Changes</span>
+                        </button>
+                    </div>
+                </footer>
+
+                <!-- Change Reason Modal (Edit Mode Only) -->
+                <div id="change-reason-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+                    <div class="relative mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+                        <div class="mt-3">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-medium text-gray-900">
+                                    <i class="fas fa-edit text-blue-600"></i> Alasan Perubahan Data QC
+                                </h3>
+                            </div>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500 mb-3">
+                                    Mohon jelaskan mengapa data QC ini diubah. Alasan ini akan dicatat dalam history.
+                                </p>
+                                <textarea 
+                                    id="change-reason-input" 
+                                    rows="4" 
+                                    class="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                                    placeholder="Contoh: Kesalahan input ukuran, Perlu tambah sampel, Data tidak akurat, dll."></textarea>
+                            </div>
+                            <div class="flex gap-3 mt-4">
+                                <button 
+                                    id="change-reason-cancel-btn" 
+                                    type="button" 
+                                    class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 text-base font-medium rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                                    Batal
+                                </button>
+                                <button 
+                                    id="change-reason-submit-btn" 
+                                    type="button" 
+                                    class="flex-1 px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    Lanjutkan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejection Modal -->
+                <div id="rejection-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+                    <div class="relative mx-auto p-4 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+                        <div class="mt-2">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-base font-medium text-gray-900">
+                                    <i class="fas fa-exclamation-triangle text-red-600 text-sm"></i> Penolakan Barang
+                                </h3>
+                            </div>
+
+                            <!-- Product Info -->
+                            <div class="mb-3 p-2.5 bg-gray-50 rounded-md">
+                                <p class="text-xs text-gray-700">
+                                    <span class="font-medium">Produk:</span> 
+                                    <span id="rejection-modal-product-name" class="text-gray-900"></span>
+                                </p>
+                                <p class="text-xs text-gray-600 mt-0.5">
+                                    <span class="font-medium">Kuantitas Resi:</span> 
+                                    <span id="rejection-modal-max-qty"></span>
+                                </p>
+                            </div>
+
+                            <!-- Error Message Container (inside modal) -->
+                            <div id="rejection-modal-error" class="hidden mb-3 p-2 rounded-md bg-red-50 border border-red-200">
+                                <div class="flex items-start">
+                                    <i class="fas fa-exclamation-circle text-red-600 text-sm mt-0.5 mr-1.5"></i>
+                                    <p id="rejection-modal-error-text" class="text-xs text-red-700"></p>
+                                </div>
+                            </div>
+
+                            <input type="hidden" id="rejection-modal-move-id" />
+
+                            <div class="space-y-2.5">
+                                <!-- Reason -->
+                                <div>
+                                    <label for="rejection-modal-reason" class="block text-xs font-medium text-gray-700 mb-1">
+                                        Alasan Penolakan <span class="text-red-600">*</span>
+                                    </label>
+                                    <select 
+                                        id="rejection-modal-reason"
+                                        class="w-full text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-1.5 px-2.5">
+                                        <option value="">-- Pilih Alasan Penolakan --</option>
+                                    </select>
+                                </div>
+
+                                <!-- Quantity -->
+                                <div>
+                                    <label for="rejection-modal-qty" class="block text-xs font-medium text-gray-700 mb-1">
+                                        Jumlah Ditolak <span class="text-red-600">*</span>
+                                    </label>
+                                    <input 
+                                        type="number" 
+                                        id="rejection-modal-qty"
+                                        placeholder="Masukkan jumlah barang yang ditolak"
+                                        step="0.01"
+                                        min="0.01"
+                                        class="w-full text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-1.5 px-2.5"/>
+                                </div>
+
+                                <!-- Notes -->
+                                <div>
+                                    <label for="rejection-modal-notes" class="block text-xs font-medium text-gray-700 mb-1">
+                                        Keterangan Tambahan (Opsional)
+                                    </label>
+                                    <textarea 
+                                        id="rejection-modal-notes"
+                                        rows="2"
+                                        placeholder="Tambahkan keterangan detail tentang penolakan..."
+                                        class="w-full text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-1.5 px-2.5"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 mt-3">
+                                <button 
+                                    id="rejection-modal-cancel-btn" 
+                                    type="button" 
+                                    class="flex-1 px-3 py-2 bg-gray-200 text-gray-800 text-sm font-medium rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                                    Batal
+                                </button>
+                                <button 
+                                    id="rejection-modal-confirm-btn" 
+                                    type="button" 
+                                    class="flex-1 px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    Konfirmasi Tolak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,176 @@
+// ============================================================
+// MOBILE LAYOUT (Card)
+// ============================================================
+.sample-card-mobile {
+.sample-card {
+    transition: box-shadow 0.3s ease;
+    
+    // Hover effect for the entire card
+    &:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    // Smooth transitions for inputs
+    input[type="number"],
+    input[type="text"],
+    select {
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        
+        &:focus {
+            outline: none;
+            border-color: #000000 !important;
+            box-shadow: 0 0 0 1px #000000 !important;
+        }
+    }
+    
+    // Delete button styling
+    button.remove-value-btn,
+    button[title="Hapus nilai"] {
+        padding: 0.25rem;
+        min-width: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+// Measurement input group styling
+.measurement-input-group {
+    // Ensure proper spacing
+    .value-row {
+        min-height: 40px;
+    }
+    }
+}
+
+// ============================================================
+// DESKTOP LAYOUT (2-Column with Value Cards)
+// ============================================================
+.sample-card-desktop {
+    .sample-table {
+        transition: box-shadow 0.3s ease;
+        
+        // Hover effect for the entire card
+        &:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        // Parameter rows styling
+        .grid-cols-12 {
+            min-height: 60px;
+            
+            // Parameter name column (left)
+            .col-span-3 {
+                display: flex;
+                align-items: center;
+                background-color: #f9fafb;
+                
+                i {
+                    flex-shrink: 0;
+                }
+                
+                span {
+                    line-height: 1.4;
+                }
+            }
+            
+            // Values column (right)
+            .col-span-9 {
+                display: flex;
+                align-items: center;
+                
+                // Value cards container
+                .flex-wrap {
+                    width: 100%;
+                }
+            }
+        }
+        
+        // Value card styling
+        .bg-blue-50 {
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            
+            &:hover {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                transform: translateY(-1px);
+            }
+            
+            input[type="number"] {
+                background-color: white;
+                font-weight: 500;
+                
+                &:focus {
+                    outline: none;
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+                
+                // Remove spinner buttons
+                &::-webkit-inner-spin-button,
+                &::-webkit-outer-spin-button {
+                    -webkit-appearance: none;
+                    margin: 0;
+                }
+            }
+            
+            select {
+                background-color: white;
+                cursor: pointer;
+                
+                &:focus {
+                    outline: none;
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+            }
+            
+            button {
+                flex-shrink: 0;
+                
+                &:hover {
+                    transform: scale(1.1);
+                }
+            }
+        }
+        
+        // Add value button styling
+        .border-dashed {
+            transition: all 0.2s ease;
+            
+            &:hover {
+                background-color: #eff6ff;
+                border-color: #3b82f6;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+            }
+            
+            &:active {
+                transform: translateY(0);
+            }
+        }
+        
+        // Footer grid styling
+        .grid-cols-2 {
+            gap: 1rem;
+            
+            // Ensure equal height for both columns
+            > div {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            textarea {
+                resize: vertical;
+                min-height: 80px;
+                
+                &:focus {
+                    outline: none;
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+            }
+        }
+    }
+}
+

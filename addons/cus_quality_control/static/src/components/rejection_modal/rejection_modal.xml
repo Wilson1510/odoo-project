@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cus_quality_control.RejectionModal">
+        <div t-if="props.show" class="rejection-modal fixed inset-0 z-50 overflow-y-auto">
+            <!-- Backdrop -->
+            <div class="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity"
+                 t-on-click="onBackdropClick"/>
+            
+            <!-- Modal Content -->
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full">
+                    <!-- Header -->
+                    <div class="bg-red-600 text-white px-6 py-4 rounded-t-lg">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-2"/>
+                            Penolakan Barang
+                        </h3>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="px-6 py-4 space-y-4">
+                        <!-- Product Info -->
+                        <div class="bg-gray-50 p-3 rounded-md border border-gray-200">
+                            <p class="text-sm text-gray-700">
+                                <span class="font-medium">Produk:</span> 
+                                <span class="text-gray-900" t-esc="props.productName"/>
+                            </p>
+                            <p class="text-sm text-gray-600 mt-1">
+                                <span class="font-medium">Kuantitas: </span> 
+                                <span t-esc="props.maxQty"/>
+                                <span t-if="props.uom" class="ml-1" t-esc="props.uom"/>
+                            </p>
+                        </div>
+                        
+                        <!-- Error Messages -->
+                        <div t-if="state.errors.length > 0" 
+                             class="bg-red-50 border border-red-200 rounded-md p-3">
+                            <div class="flex items-start">
+                                <i class="fas fa-exclamation-circle text-red-600 mt-0.5 mr-2"/>
+                                <div class="flex-1">
+                                    <t t-foreach="state.errors" t-as="error" t-key="error_index">
+                                        <p class="text-sm text-red-700" t-esc="error"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Form Fields -->
+                        <div class="space-y-4">
+                            <!-- Reason -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Alasan Penolakan <span class="text-red-600">*</span>
+                                </label>
+                                <select t-on-change="onReasonChange"
+                                        t-model="state.reasonId"
+                                        class="w-full text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-2 px-3">
+                                    <option value="">-- Pilih Alasan Penolakan --</option>
+                                    <t t-foreach="props.rejectReasons" t-as="reason" t-key="reason.id">
+                                        <option t-att-value="reason.id" 
+                                                t-att-selected="reason.id === state.reasonId"
+                                                t-esc="reason.name"/>
+                                    </t>
+                                </select>
+                            </div>
+                            
+                            <!-- Quantity -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Jumlah Ditolak <span class="text-red-600">*</span>
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="number"
+                                           step="1"
+                                           min="1"
+                                           t-att-max="props.maxQty"
+                                           t-model="state.qtyRejected"
+                                           t-on-input="onQtyChange"
+                                           placeholder="Masukkan jumlah..."
+                                           class="flex-1 text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-2 px-3"/>
+                                    <span t-if="props.uom" 
+                                          class="inline-flex items-center px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-300 rounded-md"
+                                          t-esc="props.uom"/>
+                                </div>
+                            </div>
+                            
+                            <!-- Notes -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Keterangan Tambahan (Opsional)
+                                </label>
+                                <textarea rows="3"
+                                          t-model="state.notes"
+                                          t-on-input="onNotesChange"
+                                          placeholder="Tambahkan keterangan detail..."
+                                          class="w-full text-sm rounded-md border-gray-300 focus:border-red-500 focus:ring-red-500 py-2 px-3"/>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="bg-gray-50 px-6 py-4 rounded-b-lg flex gap-3">
+                        <button t-on-click="onCancelClick"
+                                type="button"
+                                class="flex-1 px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                            Batal
+                        </button>
+                        <button t-on-click="onConfirmClick"
+                                type="button"
+                                class="flex-1 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                            Konfirmasi Tolak
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
+
